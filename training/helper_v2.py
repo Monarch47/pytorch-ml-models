@@ -1,21 +1,29 @@
 # {filename}
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
+from torch.utils.data import Dataset, DataLoader
+from typing import Tuple, List
 
-class VideoAnalyzer(nn.Module):
-    """Neural network for data processing."""
+class ImageProcessor(Dataset):
+    """Custom dataset for filtering."""
     
-    def __init__(self, input_dim: int = 784, hidden_dim: int = 128, output_dim: int = 2):
-        super().__init__()
-        self.fc1 = nn.Linear(input_dim, hidden_dim)
-        self.fc2 = nn.Linear(hidden_dim, hidden_dim // 2)
-        self.fc3 = nn.Linear(hidden_dim // 2, output_dim)
-        self.dropout = nn.Dropout(0.5)
+    def __init__(self, data: List, labels: List, transform=None):
+        self.data = data
+        self.labels = labels
+        self.transform = transform
         
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = F.relu(self.fc1(x))
-        x = self.dropout(x)
-        x = F.relu(self.fc2(x))
-        x = self.fc3(x)
-        return x
+    def __len__(self) -> int:
+        return len(self.data)
+    
+    def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor]:
+        sample = self.data[idx]
+        label = self.labels[idx]
+        
+        if self.transform:
+            sample = self.transform(sample)
+            
+        return torch.tensor(sample, dtype=torch.float32), torch.tensor(label, dtype=torch.long)
+
+
+def create_dataloader(dataset: Dataset, batch_size: int = 128, shuffle: bool = True) -> DataLoader:
+    """Create a DataLoader with standard configuration."""
+    return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, num_workers=0)
