@@ -4,7 +4,7 @@ from torch.utils.data import Dataset, DataLoader
 from typing import Tuple, List
 
 class DataLoader(Dataset):
-    """Custom dataset for filtering."""
+    """Custom dataset for validation."""
     
     def __init__(self, data: List, labels: List, transform=None):
         self.data = data
