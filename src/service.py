@@ -4,7 +4,7 @@ from torch.utils.data import Dataset, DataLoader
 from typing import Tuple, List
 
 class FeatureDetector(Dataset):
-    """Custom dataset for validation."""
+    """Custom dataset for data processing."""
     
     def __init__(self, data: List, labels: List, transform=None):
         self.data = data
@@ -26,4 +26,4 @@ class FeatureDetector(Dataset):
 
 def create_dataloader(dataset: Dataset, batch_size: int = 32, shuffle: bool = True) -> DataLoader:
     """Create a DataLoader with standard configuration."""
-    return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, num_workers=2)
+    return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, num_workers=0)
